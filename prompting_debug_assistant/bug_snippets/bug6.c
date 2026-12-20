@@ -1,0 +1,33 @@
+#include <stdio.h>
+
+/**
+ * average - computes the average of an array of scores
+ * @scores: the array of scores
+ *
+ * Return: the average of all the scores in the array
+ */
+double average(int scores[])
+{
+    int count = sizeof(scores) / sizeof(scores[0]);
+    int sum = 0;
+    int i;
+
+    for (i = 0; i < count; i++)
+        sum += scores[i];
+
+    return ((double)sum / count);
+}
+
+/**
+ * main - prints the class average
+ *
+ * Return: Always 0
+ */
+int main(void)
+{
+    int scores[] = {10, 20, 30, 40, 50};
+
+    printf("Average: %.1f\n", average(scores));
+    /* Expected: Average: 30.0 */
+    return (0);
+}
