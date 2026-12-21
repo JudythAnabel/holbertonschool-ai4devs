@@ -1,0 +1,22 @@
+graph TD
+  A["Mobile App (iOS / Android)"] --> LB[Load Balancer]
+  W["Admin Web App"] --> LB
+  LB --> B[Backend Monolith]
+
+  subgraph B[Backend Monolith]
+    C["Auth and SSO Module"]
+    U["User and Company Module"]
+    D[Ride Matching Module]
+    K["Booking and Trips Module"]
+    E["Payments and Cost Sharing Module"]
+    R["Ratings and Reviews Module"]
+    X["Eco-Impact and Reports Module"]
+    N[Notification Module]
+  end
+
+  B --> F[("PostgreSQL Database")]
+  B --> H[("Redis Cache")]
+  C --> S["Company SSO Provider"]
+  D --> M["Maps and Routing API"]
+  E --> P["Payment Provider"]
+  N --> Q["Email and Push Services"]

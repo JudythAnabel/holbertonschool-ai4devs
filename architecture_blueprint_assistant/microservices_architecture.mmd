@@ -1,0 +1,35 @@
+graph TD
+  A["Mobile App (iOS / Android)"] --> G[API Gateway]
+  W["Admin Web App"] --> G
+
+  G --> AU[Auth Service]
+  G --> US["User and Company Service"]
+  G --> MA[Matching Service]
+  G --> BK["Booking and Trip Service"]
+  G --> LO["Location Tracking Service"]
+  G --> PA[Payment Service]
+  G --> RA[Rating Service]
+  G --> AN["Analytics and Eco-Impact Service"]
+
+  MA -->|reads profiles and schedules| US
+  BK -->|asks for matches| MA
+
+  BK -->|trip events| EB[["Event Bus (Kafka / RabbitMQ)"]]
+  PA -->|payment events| EB
+  RA -->|rating events| EB
+  EB --> NO[Notification Service]
+  EB --> AN
+  EB --> PA
+
+  AU --> AUDB[("Auth DB")]
+  US --> USDB[("Users DB")]
+  BK --> BKDB[("Trips DB")]
+  LO --> LODB[("Redis: live locations")]
+  PA --> PADB[("Payments DB")]
+  RA --> RADB[("Ratings DB")]
+  AN --> ANDB[("Analytics DB")]
+
+  AU --> SSO["Company SSO Provider"]
+  MA --> MAP["Maps and Routing API"]
+  PA --> PP["Payment Provider"]
+  NO --> EP["Email and Push Services"]
