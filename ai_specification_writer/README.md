@@ -10,6 +10,7 @@ Turning a product idea into a structured specification package with AI assistanc
 | Task | File | Description |
 | --- | --- | --- |
 | 0 | `product_idea.md` | Vision, users and their needs, key features and differentiators |
+| 1 | `user_stories.md` | 12 user stories with acceptance criteria and priorities (MVP, High, Medium, Low) |
 
 ## Author
 
