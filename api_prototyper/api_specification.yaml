@@ -1,0 +1,616 @@
+openapi: 3.0.3
+info:
+  title: Expense Tracker API
+  version: 1.0.0
+  description: >-
+    REST API for the Expense Tracker app: users register, log in with a JWT,
+    manage their expenses, categories and monthly budgets, and get a monthly
+    spending summary. Every error uses the same JSON format (see the Error schema).
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development
+  - url: https://api.expensetracker.example/api/v1
+    description: Production
+tags:
+  - name: Auth
+  - name: Expenses
+  - name: Categories
+  - name: Budgets
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user
+      operationId: registerUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and get a JWT access token
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /expenses:
+    get:
+      tags: [Expenses]
+      summary: List and search the user's expenses (paginated)
+      operationId: listExpenses
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: category_id
+          description: Only expenses in this category
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: from
+          description: Only expenses on or after this date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: to
+          description: Only expenses on or before this date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: q
+          description: Text to search in the description
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '200':
+          description: One page of expenses, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags: [Expenses]
+      summary: Create an expense
+      operationId: createExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '201':
+          description: Expense created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /expenses/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ExpenseId'
+    get:
+      tags: [Expenses]
+      summary: Get an expense by ID
+      operationId: getExpense
+      responses:
+        '200':
+          description: The expense
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Expenses]
+      summary: Update an expense
+      operationId: updateExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '200':
+          description: Expense updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Expenses]
+      summary: Delete an expense
+      operationId: deleteExpense
+      responses:
+        '204':
+          description: Expense deleted (no content)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /expenses/{id}/share:
+    parameters:
+      - $ref: '#/components/parameters/ExpenseId'
+    patch:
+      tags: [Expenses]
+      summary: Share or unshare an expense with the family group
+      operationId: shareExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareRequest'
+      responses:
+        '200':
+          description: Sharing updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /categories:
+    get:
+      tags: [Categories]
+      summary: List default and custom categories
+      operationId: listCategories
+      responses:
+        '200':
+          description: All categories available to the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Categories]
+      summary: Create a custom category
+      operationId: createCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /budgets/{month}:
+    parameters:
+      - $ref: '#/components/parameters/Month'
+    put:
+      tags: [Budgets]
+      summary: Set the budget for a month
+      operationId: setBudget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetInput'
+      responses:
+        '200':
+          description: Budget saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Budget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /summary/{month}:
+    parameters:
+      - $ref: '#/components/parameters/Month'
+    get:
+      tags: [Budgets]
+      summary: Get the spending summary for a month
+      operationId: getSummary
+      responses:
+        '200':
+          description: Total spent, budget, remaining and totals by category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Send the token from /auth/login as "Authorization: Bearer <token>". Tokens expire after 1 hour.'
+  parameters:
+    ExpenseId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Month:
+      in: path
+      name: month
+      required: true
+      description: Month in YYYY-MM format
+      schema:
+        type: string
+        pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        example: '2026-12'
+    Limit:
+      in: query
+      name: limit
+      description: Number of items per page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Offset:
+      in: query
+      name: offset
+      description: Number of items to skip
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: Judyth
+        email:
+          type: string
+          format: email
+          example: judyth@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          description: At least 8 characters, with at least one letter and one number
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    Token:
+      type: object
+      required: [access_token, token_type, expires_in]
+      properties:
+        access_token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        token_type:
+          type: string
+          example: bearer
+        expires_in:
+          type: integer
+          description: Seconds until the token expires
+          example: 3600
+    User:
+      type: object
+      required: [id, name, email, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        created_at:
+          type: string
+          format: date-time
+    CategoryInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+          example: Pets
+    Category:
+      type: object
+      required: [id, name, is_default]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Food
+        is_default:
+          type: boolean
+          description: true for built-in categories (Food, Transport, Bills, Shopping, Other)
+    ExpenseInput:
+      type: object
+      required: [amount, date, category_id, payment_method]
+      properties:
+        amount:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 1000000
+          multipleOf: 0.01
+          example: 24.5
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          default: USD
+        date:
+          type: string
+          format: date
+          description: Cannot be in the future
+          example: '2026-12-20'
+        category_id:
+          type: string
+          format: uuid
+        description:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Lunch with team
+        payment_method:
+          type: string
+          enum: [card, cash]
+    Expense:
+      allOf:
+        - $ref: '#/components/schemas/ExpenseInput'
+        - type: object
+          required: [id, shared, created_at, updated_at]
+          properties:
+            id:
+              type: string
+              format: uuid
+            shared:
+              type: boolean
+              description: true when the expense is shared with the family group
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+    ExpenseList:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Expense'
+        total:
+          type: integer
+          description: Number of expenses that match the filters, across all pages
+          example: 14
+        limit:
+          type: integer
+          example: 20
+        offset:
+          type: integer
+          example: 0
+    ShareRequest:
+      type: object
+      required: [shared]
+      properties:
+        shared:
+          type: boolean
+    BudgetInput:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 1800
+    Budget:
+      type: object
+      required: [month, amount]
+      properties:
+        month:
+          type: string
+          example: '2026-12'
+        amount:
+          type: number
+          example: 1800
+    Summary:
+      type: object
+      required: [month, total_spent, budget, remaining, by_category]
+      properties:
+        month:
+          type: string
+          example: '2026-12'
+        total_spent:
+          type: number
+          example: 1248.5
+        budget:
+          type: number
+          nullable: true
+          description: null when no budget was set for the month
+          example: 1800
+        remaining:
+          type: number
+          nullable: true
+          example: 551.5
+        by_category:
+          type: array
+          items:
+            type: object
+            required: [category_id, name, total]
+            properties:
+              category_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+                example: Food
+              total:
+                type: number
+                example: 420
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: amount must be greater than 0
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    example: amount
+                  issue:
+                    type: string
+                    example: must be greater than 0
+  responses:
+    BadRequest:
+      description: Invalid input (validation error)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing, invalid or expired token, or wrong login credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: UNAUTHORIZED
+              message: Invalid or expired token
+    NotFound:
+      description: The resource does not exist or belongs to another user
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: NOT_FOUND
+              message: Expense not found
+    Conflict:
+      description: Duplicate value (email or category name already exists)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
