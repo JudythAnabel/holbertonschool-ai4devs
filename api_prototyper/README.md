@@ -10,6 +10,7 @@ Using AI to go from requirements to a working, tested and documented REST API pr
 | Task | File | Description |
 | --- | --- | --- |
 | 0 | `api_requirements.md` | Domain, target users, 12 core operations, data rules and non-functional requirements |
+| 1 | `api_specification.yaml`, `api_specification.json` | OpenAPI 3.0.3 specification: JWT auth, error schema, pagination, 12 operations on 8 paths |
 
 ## Author
 
