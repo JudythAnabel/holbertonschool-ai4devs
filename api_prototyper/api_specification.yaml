@@ -425,8 +425,7 @@ components:
       properties:
         amount:
           type: number
-          minimum: 0
-          exclusiveMinimum: true
+          minimum: 0.01
           maximum: 1000000
           multipleOf: 0.01
           example: 24.5
@@ -498,8 +497,7 @@ components:
       properties:
         amount:
           type: number
-          minimum: 0
-          exclusiveMinimum: true
+          minimum: 0.01
           example: 1800
     Budget:
       type: object
