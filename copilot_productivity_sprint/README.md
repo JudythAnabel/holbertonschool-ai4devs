@@ -7,6 +7,7 @@ A controlled sprint solving the same coding tasks without and with GitHub Copilo
 | Task | File | Description |
 | --- | --- | --- |
 | 0 | `setup_notes.md` | IDE, AI assistant, extensions, tool versions, setup steps and verification |
+| 1 | `benchmark_tasks.md` | 3 benchmark tasks (Python and JavaScript) with requirements, inputs, outputs and acceptance criteria |
 
 ## Author
 
