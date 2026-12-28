@@ -1,0 +1,46 @@
+# AI assistant policy for this workspace.
+# VS Code reads settings.json and .github/; this file documents the same rules in one place.
+assistant: github-copilot-chat
+languages:
+  python:
+    style_guide: "pycodestyle (PEP 8)"
+    max_line_length: 79
+    indentation: 4 spaces
+    docstrings: required for modules, classes and functions
+    type_hints: false
+    tests: unittest
+  javascript:
+    style_guide: "semistandard"
+    semicolons: true
+    quotes: single
+    indentation: 2 spaces
+    tests: jest
+  c:
+    style_guide: "Betty"
+    max_line_length: 80
+    indentation: tabs
+    compiler_flags: ["-Wall", "-Werror", "-Wextra", "-pedantic", "-std=gnu89"]
+  markdown:
+    keep_trailing_spaces: true
+workflows:
+  code_review:
+    enabled: true
+    trigger: "/code-review in Copilot Chat"
+    prompt_file: ".github/prompts/code-review.prompt.md"
+    focus_areas: ["bugs", "security", "performance", "style"]
+    output: "table of issues with line, severity and suggested fix"
+  doc_generator:
+    enabled: true
+    trigger: "/generate-docs in Copilot Chat"
+    prompt_file: ".github/prompts/generate-docs.prompt.md"
+    targets: ["docstrings", "README.md"]
+  test_generator:
+    enabled: true
+    trigger: "Copilot Chat > Generate Tests"
+    frameworks: {python: "unittest", javascript: "jest"}
+  commit_messages:
+    enabled: true
+    style: "imperative mood, under 72 characters"
+privacy:
+  disabled_for: ["plaintext", "dotenv"]
+  never_send: ["API keys", "tokens", "passwords"]
